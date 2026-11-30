@@ -19,6 +19,14 @@ ecat:
   machine: *embedded
   docker: *docker-xeno
 
+robot_design_studio:
+  machine: *embedded
+  docker: *docker-xeno
+  # discovery reads the slave list from the ecat master; deploys ~/robots/modularbot (xbot2's)
+  cmd: robot-design-studio
+  ready_check: curl -sf -o /dev/null localhost:5003/
+  show_ui: false
+
 xbot2:
   cmd: xbot2-core --hw {hw_type} -C /home/user/xbot2_ws/src/concert_config/xbot2/concert_basic.yaml
   machine: *embedded
@@ -121,16 +129,19 @@ rtsp_bridge:
   docker: *docker-nvidia
   show_ui: false
 
-# lio:
-#   cmd: ros2 launch lio_mapping bag.launch.py use_sim_time:=false tmux:=false launch_rviz:=false
-#   machine: *vision
-#   docker: *docker-nvidia
-#   show_ui: false
-#   depends: [imu, lidar]
-#   variants: 
-#     loc_fasce:
-#       cmd: "{cmd} mode:=localization map_dir:=maps/fasce/"
-#     loc_iit:
-#       cmd: "{cmd} mode:=localization map_dir:=maps/iit_floor/"
-#     odom:
-#       cmd: "{cmd} mode:=odometry"
+lio:
+  machine: *vision
+  docker: *docker-nvidia
+  # front and back lidars merged in the IMU frame; their extrinsics from the robot TF (xbot2)
+  cmd: >-
+    ros2 launch lio_mapping bag.launch.py use_sim_time:=false tmux:=false launch_rviz:=false
+    lidar_topic:=/VLP16_lidar_front/velodyne_points,/VLP16_lidar_back/velodyne_points
+    imu_topic:=/xbotcore/imu/imu_link
+    fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,/home/user/xbot2_ws/src/concert_config/data/perception/fast_lio_concert.yaml
+  show_ui: false
+  depends: [imu, front_lidar, back_lidar]
+  variants: 
+    loc_iit:
+      cmd: "{cmd} mode:=localization map_dir:=maps/iit_floor/"
+    odom:
+      cmd: "{cmd} mode:=odometry"
