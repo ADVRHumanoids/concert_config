@@ -14,6 +14,8 @@ RUN echo 'source ~/xbot2_ws/src/concert_config/$CONFIG_PATH_DOCKER' >> ~/.bashrc
 RUN sudo apt update && sudo apt install -y \
     ros-$ROS_DISTRO-realsense2-camera \
     ros-$ROS_DISTRO-rtsp-image-transport \
+    gstreamer1.0-rtsp \
     intel-media-va-driver-non-free \
     vainfo
 
+RUN cd /home/user/xbot2_ws/src/network_bridge && ./scripts/install_mediamtx.sh

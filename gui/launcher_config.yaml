@@ -114,3 +114,23 @@ imu:
   cmd: ros2 launch vectornav vectornav.launch.py config_path:=/home/user/xbot2_ws/src/concert_config/data/control/vectornav.yaml
   ready_check: timeout 5 ros2 topic echo --once /xbotcore/imu/imu_link --no-arr
   show_ui: false
+
+rtsp_bridge:
+  cmd: ros2 launch network_bridge rtsp_bridge_rtsp_bridge.launch.py config:=/home/user/xbot2_ws/src/concert_config/data/perception/rtsp.yaml
+  machine: *control
+  docker: *docker-nvidia
+  show_ui: false
+
+# lio:
+#   cmd: ros2 launch lio_mapping bag.launch.py use_sim_time:=false tmux:=false launch_rviz:=false
+#   machine: *vision
+#   docker: *docker-nvidia
+#   show_ui: false
+#   depends: [imu, lidar]
+#   variants: 
+#     loc_fasce:
+#       cmd: "{cmd} mode:=localization map_dir:=maps/fasce/"
+#     loc_iit:
+#       cmd: "{cmd} mode:=localization map_dir:=maps/iit_floor/"
+#     odom:
+#       cmd: "{cmd} mode:=odometry"

@@ -14,8 +14,9 @@ services:
     ulimits:
       core: -1
     volumes:
-      - /tmp/.X11-unix:/tmp/.X11-unix:rw  # x11
-      - ~/.ssh:/home/user/.ssh  # ssh
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw # x11
+      - ~/.ssh:/home/user/.ssh
+        # ssh
         # Mount the concert_config repository root into the container
       - ../../:/home/user/xbot2_ws/src/concert_config:ro
       - /dev:/dev
@@ -25,6 +26,13 @@ services:
       - HHCM_FOREST_CLONE_DEFAULT_PROTO=https
       - ZENOH_CONFIG_OVERRIDE
       - CONFIG_PATH_DOCKER
+
+  mediamtx:
+    extends: base
+    restart: always
+    entrypoint: [ "/bin/bash", "/home/user/dev-entrypoint.sh" ]
+    volumes:
+      - ./mediamtx_entrypoint.sh:/home/user/dev-entrypoint.sh:ro
 
   dev:
     extends: base
@@ -41,11 +49,10 @@ services:
     devices:
       - /dev/dri:/dev/dri
     group_add:
-      - "${RENDER_GID}"  # set to render group id
+      - "${RENDER_GID}" # set to render group id
     environment:
       - CUSTOM_PS=(dev-intel-va)
       - LIBVA_DRIVER_NAME=iHD
-
 
   dev-nvidia:
     extends: dev
@@ -61,9 +68,8 @@ services:
         reservations:
           devices:
             - driver: nvidia
-              capabilities: [gpu]
+              capabilities: [ gpu ]
               count: 1
-
 
   xbot2_gui_server:
     extends: base
@@ -130,7 +136,7 @@ services:
       INFLUXDB_ORG: ${INFLUXDB_ORG:-xbot2}
       INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-diagnostics}
       INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:-xbot2-diagnostics-dev-token}
-      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-logs-datasource  # needs internet at startup
+      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-logs-datasource # needs internet at startup
     volumes:
       - grafana-data:/var/lib/grafana
       # data sources and dashboards are loaded from the repo at every start
@@ -160,12 +166,11 @@ services:
     network_mode: host
     depends_on:
       - victorialogs
-    command: [--config, /etc/vector/vector.yaml]
+    command: [ --config, /etc/vector/vector.yaml ]
     volumes:
       - ../../diagnostics/vector.yaml:/etc/vector/vector.yaml:ro
       - /var/log/concert_launcher:/log:ro
       - vector-data:/var/lib/vector
-
 
 volumes:
   influxdb-data:
