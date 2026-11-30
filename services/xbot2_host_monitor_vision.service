@@ -6,7 +6,7 @@ Wants=network-online.target
 [Service]
 Type=simple
 User=concert
-ExecStart=/bin/bash /home/concert/concert_config/scripts/jetson_host_monitor.bash
+ExecStart=/bin/bash /home/concert/concert_config/scripts/vision_host_monitor.bash
 Restart=on-failure
 RestartSec=5s
 DynamicUser=yes
