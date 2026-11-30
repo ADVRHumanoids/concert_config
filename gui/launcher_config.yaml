@@ -136,7 +136,7 @@ lio:
   cmd: >-
     ros2 launch lio_mapping bag.launch.py use_sim_time:=false tmux:=false launch_rviz:=false
     lidar_topic:=/VLP16_lidar_front/velodyne_points,/VLP16_lidar_back/velodyne_points
-    imu_topic:=/xbotcore/imu/imu_link
+    odom_bridge_config:=/home/user/xbot2_ws/src/concert_config/data/perception/odom_bridge_concert.yaml
     fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,/home/user/xbot2_ws/src/concert_config/data/perception/fast_lio_concert.yaml
   show_ui: false
   depends: [imu, front_lidar, back_lidar]
