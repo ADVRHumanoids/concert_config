@@ -29,8 +29,10 @@ vectornav:
     # Binary output register 1
     BO1:
       asyncMode: 1                   # ASYNCMODE_BOTH
-      rateDivisor: 40                # 20 Hz
-      commonField: 369
+      rateDivisor: 4                 # 200 Hz (800 Hz / 4): FAST-LIO propagates the IMU between scans
+      commonField: 881               # 369 (TimeStartup, Quaternion, AngularRate, Position, Accel)
+                                     # | 0x0200 COMMONGROUP_IMU: uncompensated accel and gyro
+                                     # (vectornav/imu_uncompensated)
       timeField: 0x0000              # TIMEGROUP_NONE
       imuField: 0x0000               # IMUGROUP_NONE
       gpsField: 575

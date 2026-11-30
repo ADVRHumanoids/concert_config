@@ -1,5 +1,5 @@
 # FAST-LIO2 on concert: the front and back VLP-16 merged into one scan per front sweep, in the
-# IMU frame (vectornav_imu_link), with the VectorNav IMU (/xbotcore/imu/imu_link): both set by
+# IMU frame (vectornav_imu_link), with the VectorNav IMU (/vectornav/imu_uncompensated): both set by
 # data/perception/odom_bridge_concert.yaml (odom_bridge_config).
 # Layered over lio_mapping's VLP-16 + VectorNav config by the launcher (gui/launcher_config.yaml):
 #   fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,<this file>
