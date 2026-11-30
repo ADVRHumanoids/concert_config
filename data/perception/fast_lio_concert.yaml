@@ -1,0 +1,12 @@
+# FAST-LIO2 on concert: the front and back VLP-16 merged into one scan per front sweep, in the
+# IMU frame (imu_link), with the VectorNav IMU (/xbotcore/imu/imu_link).
+# Layered over lio_mapping's VLP-16 + VectorNav config by the launcher (gui/launcher_config.yaml):
+#   fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,<this file>
+# Topics, the lidar list and merge.enable are set by bag.launch.py (lidar_topic, imu_topic).
+# Each lidar extrinsic comes from TF: the robot URDF MUST have the mobile base addons
+# VLP16_lidar_front, VLP16_lidar_back and vectornav_imu (Robot Design Studio), published by xbot2.
+# The merge self filter box is elevation mapping's (self_filter_*), copied by bag.launch.py.
+/**:
+  ros__parameters:
+    slam:
+      elevation_cloud: true           # the merged clouds have absolute per-point timestamps
