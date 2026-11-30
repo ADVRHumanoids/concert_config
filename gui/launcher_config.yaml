@@ -1,5 +1,8 @@
 context:
-  session: concert
+  session: concert_ros2
+  # kept apart from the legacy ROS1 launcher files in /tmp; vector collects logs_dir/*.stdout
+  scripts_dir: /tmp/concert_launcher/scripts
+  logs_dir: /var/log/concert_launcher
   params:
     hw_type: ec_pos
   .defines:
