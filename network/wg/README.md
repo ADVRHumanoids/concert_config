@@ -2,7 +2,8 @@
 
 Remote access VPN into the concert LAN (`10.24.10.0/24`).  
 The WireGuard **server** runs on the control PC (`10.24.10.102`), reachable from the WAN on UDP port `51820`
-through the router `concert-robot` (hostname TBD, see `ROUTER_HOST` in `connect-wg.bash`).
+through the router `concert-robot` (hostname TBD, see `ROUTER_HOST` in `connect-wg.bash`),
+and directly at `10.24.10.102:51820` from the robot LAN (e.g. its wifi).
 
 Peer model:
 - **Pilot PC** — static peer, always in `wg0.conf`
@@ -155,7 +156,28 @@ PersistentKeepalive = 25
 ## 7 · Dynamic peers via `connect-wg.bash`
 
 `connect-wg.bash` automates the dynamic peer workflow (section 6) for any client machine.  
-It SSHs into the control PC (through the router, port 22), picks the next free VPN address (`10.0.0.10–254`), registers the peer, writes a temporary tunnel config to `/tmp/wg-concert.conf`, and brings up the tunnel — all in one step.
+It SSHs into the control PC, picks the next free VPN address (`10.0.0.10–254`), registers the peer, writes a temporary tunnel config to `/tmp/wg-concert.conf`, and brings up the tunnel — all in one step.
+
+### Modes
+
+The script picks the mode from the route to the control PC (`ip route get 10.24.10.102`):
+
+| Mode | When | Endpoint and SSH host | Tunnel `AllowedIPs` |
+|---|---|---|---|
+| `wan` | the control PC is behind a gateway | `concert-robot:51820` (router port forwarding) | `10.0.0.0/24, 10.24.10.0/24` |
+| `lan` | the control PC is on-link (robot LAN, e.g. its wifi) | `10.24.10.102:51820` | `10.0.0.0/24` |
+
+In `lan` mode the robot LAN MUST stay out of the tunnel: the endpoint is inside it, so the tunnel's
+own packets would be routed into the tunnel. The robot LAN is reached directly; the tunnel is still
+needed for the VPN subnet (the Zenoh bridge listens on `10.0.0.1:7447`).
+
+`WG_MODE=lan` or `WG_MODE=wan` skips the detection:
+
+```bash
+WG_MODE=lan ./connect-wg.bash
+```
+
+Changing network (e.g. from wifi to remote) needs a reconnect: run the script again.
 
 ### Prerequisites
 
@@ -165,7 +187,8 @@ Install the required tools on the **client**:
 sudo apt install -y wireguard sshpass
 ```
 
-SSH access to `concert@concert-robot` must be reachable from the client (either on the LAN or via a jump host).
+SSH access to the control PC must be reachable from the client: `concert@concert-robot` in `wan` mode,
+`concert@10.24.10.102` in `lan` mode.
 
 ### Connect
 
@@ -173,8 +196,8 @@ SSH access to `concert@concert-robot` must be reachable from the client (either 
 ./connect-wg.bash
 ```
 
-You will be prompted for the password of `concert@concert-robot`.  
-No prior SSH login is needed: on first connection the router's host key is saved to `~/.ssh/known_hosts`;
+You will be prompted for the password of `concert` on the control PC.  
+No prior SSH login is needed: on first connection the endpoint's host key is saved to `~/.ssh/known_hosts`;
 if it later changes, the script stops with an error.  
 On first run the script generates a keypair under `~/.wireguard/` (`concert.key` / `concert.pub`).  
 After connecting it prints the assigned VPN IP and reachable hosts:
@@ -192,7 +215,10 @@ Connected as 10.0.0.10
 ./connect-wg.bash down
 ```
 
-This removes the peer from the server and tears down the local tunnel.  
+This removes the peer from the server and tears down the local tunnel. The server is reached at
+`10.24.10.102` when it is on-link (robot LAN, or through the tunnel), at `concert-robot` otherwise:
+on the robot LAN, `concert-robot` resolves to the router itself (`10.24.10.1`), not to its port
+forwarding. A leftover `wg-concert` interface without a config is deleted.  
 The peer is also cleared automatically on server reboot or tunnel restart.
 
 ---
