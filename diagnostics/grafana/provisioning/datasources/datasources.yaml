@@ -1,0 +1,23 @@
+# Loaded by Grafana at startup (docker/concert-noble-ros2/compose.yml, service grafana).
+# The uids MUST match the ones referenced by the dashboards in ../../dashboards.
+apiVersion: 1
+prune: true
+datasources:
+  - uid: afu9xn6p4581sc
+    name: influxdb
+    type: influxdb
+    access: proxy
+    url: http://influxdb:8086
+    isDefault: true
+    jsonData:
+      version: Flux
+      organization: $INFLUXDB_ORG
+      defaultBucket: $INFLUXDB_BUCKET
+      httpMode: POST
+    secureJsonData:
+      token: $INFLUXDB_TOKEN
+  - uid: bfwmtukf9vu9sa
+    name: victoriametrics-logs-datasource
+    type: victoriametrics-logs-datasource
+    access: proxy
+    url: http://victorialogs:9428

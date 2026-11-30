@@ -130,9 +130,12 @@ services:
       INFLUXDB_ORG: ${INFLUXDB_ORG:-xbot2}
       INFLUXDB_BUCKET: ${INFLUXDB_BUCKET:-diagnostics}
       INFLUXDB_TOKEN: ${INFLUXDB_TOKEN:-xbot2-diagnostics-dev-token}
+      GF_PLUGINS_PREINSTALL_SYNC: victoriametrics-logs-datasource  # needs internet at startup
     volumes:
       - grafana-data:/var/lib/grafana
-      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      # data sources and dashboards are loaded from the repo at every start
+      - ../../diagnostics/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ../../diagnostics/grafana/dashboards:/etc/grafana/dashboards:ro
 
   diagnostics_aggregator:
     extends: base
