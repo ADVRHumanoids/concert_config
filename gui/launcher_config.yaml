@@ -140,8 +140,22 @@ lio:
     fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,/home/user/xbot2_ws/src/concert_config/data/perception/fast_lio_concert.yaml
   show_ui: false
   depends: [imu, front_lidar, back_lidar]
-  variants: 
+  variants:
     loc_iit:
       cmd: "{cmd} mode:=localization map_dir:=maps/iit_floor/"
     odom:
       cmd: "{cmd} mode:=odometry"
+
+nav:
+  machine: *vision
+  docker: *docker-nvidia
+  # localization:=global needs lio in localization mode on the same map
+  cmd: ros2 launch concert_nav_fedezac nav.launch.py tmux:=false use_sim_time:=false launch_rviz:=false
+  show_ui: false
+  variants:
+    iit:
+      cmd: "{cmd} map_dir:=maps/iit_floor/"
+    exploration_odometry:
+      cmd: "{cmd} explore:=true localization:=odometry"
+    exploration_iit:
+      cmd: "{cmd} localization:=global map_dir:=maps/iit_floor/ explore:=true"
