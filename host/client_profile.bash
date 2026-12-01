@@ -25,6 +25,9 @@ function concert_connect_wg() {
 # enable zenoh bridge
 function concert_connect_zenoh() {
     cd $_CONCERT_CLIENT_PROFILE_SCRIPT_DIR/../docker/concert-noble-ros2
+    echo 'docker compose down zenoh_bridge_client'
+    docker compose down zenoh_bridge_client
+    echo 'docker compose down zenoh_bridge_client'
     docker compose up -d zenoh_bridge_client
     cd -
 }

@@ -84,7 +84,7 @@ services:
       vector.collect: "true"
 
   zenoh_bridge_client:
-    image: eclipse/zenoh-bridge-ros2dds:latest
+    image: eclipse/zenoh-bridge-ros2dds:1.10.2
     restart: unless-stopped
     network_mode: host
     volumes:
@@ -102,7 +102,7 @@ services:
       - CYCLONEDDS_URI=file:///etc/concert_config/network/cyclone/cyclonedds-control.xml
       - ROS_DISTRO=jazzy
       - RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
-    image: eclipse/zenoh-bridge-ros2dds:latest
+    image: eclipse/zenoh-bridge-ros2dds:1.10.2
     restart: unless-stopped
     network_mode: host
     volumes:
