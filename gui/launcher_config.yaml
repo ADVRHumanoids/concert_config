@@ -138,6 +138,7 @@ lio:
     lidar_topic:=/VLP16_lidar_front/velodyne_points,/VLP16_lidar_back/velodyne_points
     odom_bridge_config:=/home/user/xbot2_ws/src/concert_config/data/perception/odom_bridge_concert.yaml
     fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,/home/user/xbot2_ws/src/concert_config/data/perception/fast_lio_concert.yaml
+    elevation_mapping_setup_file:=/home/user/xbot2_ws/src/concert_config/data/perception/elevation_mapping_concert.yaml
   show_ui: false
   depends: [imu, front_lidar, back_lidar]
   variants:
