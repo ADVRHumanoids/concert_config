@@ -1,7 +1,6 @@
 XBotInterface:
-    urdf_path: $(ros2 pkg prefix --share modularbot)/urdf/ModularBot.urdf
-    srdf_path: $(ros2 pkg prefix --share modularbot)/srdf/ModularBot.srdf
-    joint_map_path: $(ros2 pkg prefix --share modularbot)/joint_map/ModularBot_joint_map.yaml
+    urdf_path: /home/user/robots/modularbot/urdf/ModularBot.urdf
+    srdf_path: /home/user/robots/modularbot/srdf/ModularBot.srdf
 
 ModelInterface:
   model_type: pin
@@ -9,12 +8,12 @@ ModelInterface:
 
 # hal
 xbotcore_device_configs:
-    sim: $(ros2 pkg prefix --share modularbot)/config/hal/ModularBot_gz.yaml
-    dummy: $(ros2 pkg prefix --share modularbot)/config/hal/ModularBot_dummy.yaml
-    ec_imp: $(ros2 pkg prefix --share modularbot)/config/hal/ModularBot_ec_all.yaml
-    ec_idle: $(ros2 pkg prefix --share modularbot)/config/hal/ModularBot_ec_all.yaml
-    ec_pos: $(ros2 pkg prefix --share modularbot)/config/hal/ModularBot_ec_all.yaml
-    ec_hybrid: $(ros2 pkg prefix --share modularbot)/config/hal/ModularBot_ec_all.yaml
+    sim: /home/user/robots/modularbot/config/hal/ModularBot_gz.yaml
+    dummy: /home/user/robots/modularbot/config/hal/ModularBot_dummy.yaml
+    ec_imp: /home/user/robots/modularbot/config/hal/ModularBot_ec_all.yaml
+    ec_idle: /home/user/robots/modularbot/config/hal/ModularBot_ec_all.yaml
+    ec_pos: /home/user/robots/modularbot/config/hal/ModularBot_ec_all.yaml
+    ec_hybrid: /home/user/robots/modularbot/config/hal/ModularBot_ec_all.yaml
 
 # threads
 xbotcore_threads:
