@@ -122,7 +122,7 @@ $ source <path/to/concert_config>/host/client_profile.bash
 
 This profile sets up:
 - SSH aliases `ssh_control`, `ssh_embedded` and `ssh_vision` for quick access to the robot PCs.
-- `ROS_DOMAIN_ID=46` and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` to isolate the client's ROS 2 graph from any local network traffic.
+- `ROS_DOMAIN_ID=10` and `ROS_AUTOMATIC_DISCOVERY_RANGE=LOCALHOST` to isolate the client's ROS 2 graph from any local network traffic.
 - The `concert` shell function (via `docker/concert-noble-ros2/setup.sh`) to enter the client-side ROS 2 container.
 - Helper functions `concert_connect_wg`, `concert_connect_zenoh`, and `concert_connect` (see below).
 
