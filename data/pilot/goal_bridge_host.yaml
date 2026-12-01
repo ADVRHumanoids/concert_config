@@ -1,0 +1,20 @@
+# network_bridge topic_bridge, host end (client): RViz "2D Goal Pose" (/goal_pose) to the robot.
+# Robot end: goal_bridge_robot.yaml. Parameters: network_bridge's doc/parameters.md.
+/**/*:
+  ros__parameters:
+    networkInterface: "network_bridge::TcpInterface"
+
+    TcpInterface:
+      role: "client"
+      remoteAddress: "10.24.10.102"
+      port: 5002
+
+    defaultRate: 10.0
+    # MUST stay false: a re-sent goal restarts the navigation.
+    publishStaleData: false
+
+    topics:
+      - /goal_pose
+
+    /goal_pose:
+      priority: 0

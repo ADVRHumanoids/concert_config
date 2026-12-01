@@ -159,3 +159,21 @@ nav:
       cmd: "{cmd} explore:=true localization:=odometry"
     exploration_iit:
       cmd: "{cmd} localization:=global map_dir:=maps/iit_floor/ explore:=true"
+
+localization_bridge:
+  cmd: ros2 run network_bridge topic_bridge --ros-args --params-file /home/user/xbot2_ws/src/concert_config/data/control/localization_bridge_robot.yaml
+  machine: *control
+  docker: *docker-base
+  show_ui: false
+
+nav_bridge:
+  cmd: ros2 run network_bridge topic_bridge --ros-args --params-file /home/user/xbot2_ws/src/concert_config/data/control/nav_bridge_robot.yaml
+  machine: *control
+  docker: *docker-base
+  show_ui: false
+
+goal_bridge:
+  cmd: ros2 run network_bridge topic_bridge --ros-args --params-file /home/user/xbot2_ws/src/concert_config/data/control/goal_bridge_robot.yaml
+  machine: *control
+  docker: *docker-base
+  show_ui: false

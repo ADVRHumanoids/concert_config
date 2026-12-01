@@ -1,0 +1,9 @@
+# network_bridge topic_bridge, robot end (server) of goal_bridge_host.yaml: republishes /goal_pose,
+# which bt_navigator follows.
+/**/*:
+  ros__parameters:
+    networkInterface: "network_bridge::TcpInterface"
+
+    TcpInterface:
+      role: "server"
+      port: 5002

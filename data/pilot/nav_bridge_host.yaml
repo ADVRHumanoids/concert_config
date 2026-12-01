@@ -1,0 +1,12 @@
+# network_bridge topic_bridge, host end of nav_bridge_robot.yaml: republishes the robot's
+# topics under their own names, for rviz/nav.rviz.
+/**/*:
+  ros__parameters:
+    networkInterface: "network_bridge::UdpInterface"
+
+    # Its probes open the link: the robot end learns this host from them.
+    UdpInterface:
+      remoteAddress: "10.24.10.102"
+      port: 5001
+
+    useCloudini: true
