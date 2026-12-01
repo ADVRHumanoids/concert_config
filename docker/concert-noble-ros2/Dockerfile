@@ -19,3 +19,12 @@ RUN sudo apt update && sudo apt install -y \
     vainfo
 
 RUN cd /home/user/xbot2_ws/src/network_bridge && ./scripts/install_mediamtx.sh
+
+ARG CUDA_VERSION=
+RUN if [ -n "$CUDA_VERSION" ]; then \
+        wget -q -O /tmp/cuda-keyring.deb \
+            https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2404/x86_64/cuda-keyring_1.1-1_all.deb && \
+        sudo dpkg -i /tmp/cuda-keyring.deb && rm /tmp/cuda-keyring.deb && \
+        sudo apt-get update && \
+        sudo apt-get install -y --no-install-recommends cuda-nvcc-$CUDA_VERSION cuda-cudart-dev-$CUDA_VERSION; \
+    fi

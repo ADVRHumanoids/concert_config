@@ -57,6 +57,9 @@ services:
   dev-nvidia:
     extends: dev
     restart: always
+    build:
+      args:
+        CUDA_VERSION: "12-5"
     volumes:
       - ~:/home/user/host
     environment:
