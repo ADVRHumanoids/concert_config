@@ -114,6 +114,17 @@ drill_camera:
   ready_check: timeout 3 ros2 topic echo --once /drill_camera_E/color/image_raw --no-arr
   show_ui: false
 
+# drill camera RTSP streams, see data/perception/rtsp_drill.yaml; own node name: rtsp_bridge's launch file names it Rtsp1
+drill_camera_bridge:
+  cmd: >-
+    ros2 run network_bridge rtsp_bridge
+    --ros-args -r __node:=drill_rtsp_bridge
+    --params-file /home/user/xbot2_ws/src/concert_config/data/perception/rtsp_drill.yaml
+  machine: *control
+  docker: *docker-nvidia
+  depends: [drill_camera]
+  show_ui: false
+
 # VectorNav IMU/GPS on the control pc, configured by data/control/vectornav.yaml. Imu on /vectornav/imu, as the sims'.
 # one pipeline: Ctrl-C reaches both nodes; driver stdout to stderr, so the pipe stays empty
 imu:
