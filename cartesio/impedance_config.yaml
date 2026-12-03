@@ -27,7 +27,7 @@ EE:
     force_max:
         - 100000.0
         - 100000.0
-        - 250.0
+        - 100000.0
         - 10000.0
         - 10000.0
         - 10000.0
@@ -35,9 +35,9 @@ EE:
         - 10000.0
         - 10000.0
         - 10000.0
-        - 1000.0
-        - 1000.0
-        - 1000.0
+        - 2000.0
+        - 2000.0
+        - 2000.0
     damping:
         - 0.7
         - 0.7
@@ -47,3 +47,11 @@ EE:
         - 0.7
     # identity, the default; CartesIO's parser checks force_max's size on it
     inertia: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+# joint_imp:
+#     type: JointImpedance
+#     lib_name: libCartesianInterfaceSolverAlberoImpedance.so
+#     stiffness: 20.0  # 20.0 - 0.0
+#     damping: 80.0    # 80.0
+#     # disabled_joints: [J7_E]
+#     chains: [chain_E]

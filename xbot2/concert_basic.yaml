@@ -24,6 +24,14 @@ xbotcore_threads:
 .ctrl_override: &ctrl_override
   type: map<int>
   value:
+    J1_A: 0
+    J_wheel_A: 0
+    J1_B: 0
+    J_wheel_B: 0
+    J1_C: 0
+    J_wheel_C: 0
+    J1_D: 0
+    J_wheel_D: 0
     dagana_E_claw_joint: 0
 
 # plugins
@@ -55,7 +63,7 @@ xbotcore_plugins:
         type: file
       solver: {value: AlberoImpedance, type: string}
       enable_feedback: {value: true, type: bool}
-      fc_map: {value: {low: 0.85, high: 0.99}, type: map<double>}
+      fc_map: {value: {low: 0.80, high: 0.99}, type: map<double>}
       use_payload_estimator:
         value: false  # note: keep false if you care to live
         type: bool
