@@ -51,7 +51,7 @@ xbotcore_plugins:
       ctrl_override: *ctrl_override
       enabled_chains: {value: [chain_E], type: vector<string>}
       problem_description:
-        value: $PWD/impedance_config.yaml
+        value: $PWD/../cartesio/impedance_config.yaml
         type: file
       solver: {value: AlberoImpedance, type: string}
       enable_feedback: {value: true, type: bool}
