@@ -1,9 +1,9 @@
 # realsense2_camera rs_launch.py config_file of drill_camera_E (serial from the ROS1 demo, concert_perception rs_d435.launch).
-# Streams as the ROS1 demo's. Frames come from the URDF, so the driver MUST NOT publish TF.
+# Streams as the ROS1 demo's. The URDF has no drill camera frames: the driver publishes them.
 serial_no: "236422074515"
 rgb_camera.color_profile: 1280x720x30
 depth_module.depth_profile: 1280x720x30
-publish_tf: false
+publish_tf: true
 # concert_vision's blob detector reads aligned_depth_to_color
 align_depth.enable: true
 # concert_vision's click detector reads depth/color/points

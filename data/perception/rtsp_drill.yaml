@@ -4,4 +4,4 @@
     topics:
       - /drill_camera_E/color/image_raw
       - /drill_blob_detector/annotated_image_raw
-    encoderPipelineFile: "../../../src/network_bridge/config/rtsp_bridge/h265_gpu_sink.yaml"
+    encoderPipelineFile: "../../../src/concert_config/data/perception/h264_gpu_sink_control.yaml"

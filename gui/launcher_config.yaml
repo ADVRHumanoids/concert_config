@@ -130,7 +130,8 @@ drill_camera_bridge:
     ros2 run network_bridge rtsp_bridge
     --ros-args -r __node:=drill_rtsp_bridge
     --params-file /home/user/xbot2_ws/src/concert_config/data/perception/rtsp_drill.yaml
-  machine: *control
+  # next to the camera: only the encoded streams cross the robot switch
+  machine: *vision
   docker: *docker-nvidia
   depends: [drill_camera]
   show_ui: false
@@ -181,6 +182,8 @@ lio:
   variants:
     loc_iit:
       cmd: "{cmd} mode:=localization map_dir:=maps/iit_floor/"
+    loc_empty_lab:
+      cmd: "{cmd} mode:=localization map_dir:=maps/empty_lab/"
     odom:
       cmd: "{cmd} mode:=odometry"
 
