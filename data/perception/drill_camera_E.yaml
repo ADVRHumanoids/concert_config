@@ -1,8 +1,12 @@
-# realsense2_camera rs_launch.py config_file of drill_camera_E (serial from concert_resources drill_camera.json).
-# Streams as the URDF's: 424x240 at 6 Hz. Frames come from the URDF, so the driver MUST NOT publish TF.
-serial_no: "236522070709"
-rgb_camera.color_profile: 424x240x6
-depth_module.depth_profile: 424x240x6
+# realsense2_camera rs_launch.py config_file of drill_camera_E (serial from the ROS1 demo, concert_perception rs_d435.launch).
+# Streams as the ROS1 demo's. Frames come from the URDF, so the driver MUST NOT publish TF.
+serial_no: "236422074515"
+rgb_camera.color_profile: 1280x720x30
+depth_module.depth_profile: 1280x720x30
 publish_tf: false
 # concert_vision's blob detector reads aligned_depth_to_color
 align_depth.enable: true
+# concert_vision's click detector reads depth/color/points
+pointcloud.enable: true
+# ROS1 demo: fixes the depth stream not starting
+initial_reset: true

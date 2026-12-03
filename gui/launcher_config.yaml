@@ -114,6 +114,16 @@ drill_camera:
   ready_check: timeout 3 ros2 topic echo --once /drill_camera_E/color/image_raw --no-arr
   show_ui: false
 
+cone_camera:
+  machine: *vision
+  docker: *docker-nvidia
+  cmd: >-
+    ros2 launch realsense2_camera rs_launch.py
+    camera_namespace:=/ camera_name:=cone_camera
+    config_file:=/home/user/xbot2_ws/src/concert_config/data/perception/cone_camera.yaml
+  ready_check: timeout 3 ros2 topic echo --once /cone_camera/color/image_raw --no-arr
+  show_ui: false
+
 # drill camera RTSP streams, see data/perception/rtsp_drill.yaml; own node name: rtsp_bridge's launch file names it Rtsp1
 drill_camera_bridge:
   cmd: >-
