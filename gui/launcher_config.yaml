@@ -143,11 +143,11 @@ drilling_vision:
   depends: [drill_camera]
   show_ui: false
 
-# drilling demo action servers (/auto_drill_node/auto_drill, used by the GUI Drill Task); EE is the cartesio_imp task
+# drilling demo action servers (/auto_drill_node/auto_drill, used by the GUI Drill Task); ee_E is the cartesio_imp task (CartesIO names it after its distal link)
 drilling:
   machine: *control
   docker: *docker-nvidia
-  cmd: ros2 launch concert_autonomous_drilling bringup.launch.py task:=EE
+  cmd: ros2 launch concert_autonomous_drilling bringup.launch.py task:=ee_E
   depends: [xbot2, drilling_vision]
   show_ui: false
 
