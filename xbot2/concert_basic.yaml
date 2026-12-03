@@ -46,6 +46,8 @@ xbotcore_plugins:
     thread: main
     type: ros2_io
   ros_control: {thread: nrt_main, type: ros2_control}
+  # ROS services of the ecat devices: /xbotcore/drill/drill_E/set_active of the drilling demo
+  ec_ros: {thread: nrt_main, type: ec_ros}
   omnisteering:
     type: omnisteering_controller_plugin
     thread: nrt_main
