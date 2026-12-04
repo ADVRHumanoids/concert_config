@@ -11,7 +11,7 @@ The robot network is a dedicated LAN (`10.24.10.0/24`) managed by the onboard ro
 | Host | Role | User | IP |
 |---|---|---|---|
 | embedded | Embedded PC | `embedded` | `10.24.10.100` |
-| vision | Vision / perception PC (Jetson) | `concert` | `10.24.10.101` |
+| vision | Vision / perception PC | `concert` | `10.24.10.101` |
 | control | Control PC | `concert` | `10.24.10.102` |
 | `concert-robot` (TBD) | Router / gateway | `admin` | `10.24.10.1` |
 
