@@ -1,0 +1,31 @@
+# elevation_mapping_cpp on FAST-LIO odometry for Concert (launcher lio: bag.launch.py
+# elevation_mapping_setup_file), on top of its core_param.yaml. bag.launch.py sets the cloud topic
+# and map_frame.
+/perception/elevation_mapping_node:
+  ros__parameters:
+    base_frame: "base_link"
+    # The robot's own body, points inside dropped (merged: lidar_merger drops them already): the base and
+    # wheels reach x -0.65..0.63, y +-0.49 (any steering), the arm at home up to z 2.26.
+    self_filter_min: [-0.75, -0.60, -0.80]
+    self_filter_max: [0.75, 0.60, 2.40]
+    # Cells rays only passed over stay unknown: with a traversability they would read as obstacles
+    # in Nav2's costmaps.
+    traversability_from_upper_bound: false
+    # Two VLP-16s ~0.8 m up: the floor is seen only on their rings, from ~3 m out and 0.5-6 m
+    # apart. Traversability is computed on the heights with gaps filled up to dilation_size cells:
+    # 8 (0.8 m) fills between rings from floor, not from walls (3: Kyon's QT128).
+    dilation_size: 8
+    # Inpainting fills the holes between the rings (inpaint layer)
+    plugin_config_file: "/home/user/xbot2_ws/src/concert_config/data/perception/elevation_mapping_plugins_concert.yaml"
+    device: gpu  # MUST run where elevation_mapping_cpp is built with CUDA (vision, dev-nvidia)
+    service_namespace: "/perception/elevation_mapping_node"
+
+    subscribers:
+      pointcloud:
+        topic_name: "/lidar_points"
+        deskew_device: "cpu"
+
+    publishers:
+      elevation_map:
+        layers: ["elevation", "variance", "traversability"]
+        fps: 5.0

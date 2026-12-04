@@ -1,0 +1,57 @@
+# solver_options:
+#     regularization: 1e-6
+#     back_end: qpoases
+#     control_dt: 0.001
+# stack:
+#     -   - EE_1
+#         - EE_2
+# impedance_ref_link: AlberoImpedance's impedance frame; the drill tip, as in ROS1
+solver_options:
+    impedance_ref_link: ee_E
+stack:
+    - [EE]
+# constraints:
+#     ["JointLimits", "VelocityLimits"]
+# EE_1:
+#     type: Interaction
+#     base_link: L_0_A
+#     distal_link: ee_A
+# EE_2:
+#     type: Interaction
+#     base_link: L_0_B
+#     distal_link: ee_B
+EE:
+    type: Interaction
+    base_link: base_link
+    distal_link: ee_E
+    force_max:
+        - 100000.0
+        - 100000.0
+        - 100000.0
+        - 10000.0
+        - 10000.0
+        - 10000.0
+    stiffness:
+        - 10000.0
+        - 10000.0
+        - 10000.0
+        - 2000.0
+        - 2000.0
+        - 2000.0
+    damping:
+        - 0.7
+        - 0.7
+        - 0.7
+        - 0.7
+        - 0.7
+        - 0.7
+    # identity, the default; CartesIO's parser checks force_max's size on it
+    inertia: [1.0, 1.0, 1.0, 1.0, 1.0, 1.0]
+
+# joint_imp:
+#     type: JointImpedance
+#     lib_name: libCartesianInterfaceSolverAlberoImpedance.so
+#     stiffness: 20.0  # 20.0 - 0.0
+#     damping: 80.0    # 80.0
+#     # disabled_joints: [J7_E]
+#     chains: [chain_E]

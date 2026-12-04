@@ -1,0 +1,52 @@
+# h264_gpu_sink.yaml of network_bridge, pushing to the mediamtx of the control pc: the bridge runs on the vision pc
+pipeline_conf:
+  - name: videoconvert
+    properties:
+      - name: encvidconv
+        pairs:
+          - key: n-threads
+            value: 0
+  - name: nvcudah264enc
+    properties:
+      - name: enc
+        pairs:
+          - key: bitrate
+            value: 4000
+          - key: rate-control
+            value: cbr
+          - key: preset
+            value: p1
+          - key: tune
+            value: ultra-low-latency
+          - key: multi-pass
+            value: disabled
+          - key: zero-reorder-delay
+            value: true
+          - key: b-frames
+            value: 0
+          - key: rc-lookahead
+            value: 0
+          - key: gop-size
+            value: 30
+          - key: vbv-buffer-size
+            value: 134
+          - key: aud
+            value: true
+  - name: h264parse
+    properties:
+      - name: parse
+        pairs:
+          - key: config-interval
+            value: -1
+  - name: rtspclientsink
+    properties:
+      - name: sink
+        pairs:
+          - key: location
+            value: rtsp://10.24.10.102:8554/mystream
+          - key: protocols
+            value: tcp
+          - key: latency
+            value: 0
+          - key: rtx-time
+            value: 0

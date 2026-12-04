@@ -1,0 +1,17 @@
+# fast_lio_odom_bridge on concert (lio_mapping bag.launch.py odom_bridge_config, gui/launcher_config.yaml).
+# imu_frame is the IMU link of the robot URDF (concert_resources addon vectornav_imu): FAST-LIO's
+# body, and the frame the lidars are merged in.
+/localization/fast_lio_odom_bridge:
+  ros__parameters:
+    odom_topic: "odometry"                 # FAST-LIO's, in the same namespace
+    # driver only, raw readings (FAST-LIO estimates the biases); /xbotcore/imu/imu_link MUST NOT be
+    # used: xbot2 republishes it at 1 kHz, repeating the latest sample
+    imu_topic: "/vectornav/imu_uncompensated"
+    imu_frame: "vectornav_imu_link"
+    odom_frame: "odom"
+    world_is_odom: true                    # FAST-LIO's world is gravity aligned and named odom
+    fast_lio_frame: ""                     # so no odom -> camera_init link is needed
+    # The robot TF root, named: searched in TF instead (""), it is map when an old odom ->
+    # base_link is in TF (e.g. echoed back by the bridges), and the bridge then waits forever for
+    # map -> imu_frame at that old stamp.
+    base_frame: "base_link"

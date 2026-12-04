@@ -1,0 +1,9 @@
+# Loads every dashboard in diagnostics/grafana/dashboards (mounted at /etc/grafana/dashboards).
+# Edits made in the UI are not saved to the repo: export the dashboard there and commit it.
+apiVersion: 1
+providers:
+  - name: concert
+    type: file
+    allowUiUpdates: true
+    options:
+      path: /etc/grafana/dashboards

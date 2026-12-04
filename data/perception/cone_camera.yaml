@@ -1,0 +1,7 @@
+# realsense2_camera rs_launch.py config_file of cone_camera: the D435 on vision until 2026-12-03, configured as drill_camera_E was.
+# 424x240 at 6 Hz. The URDF has no cone_camera frames, yet the driver does not publish TF.
+serial_no: "236522070709"
+rgb_camera.color_profile: 424x240x6
+depth_module.depth_profile: 424x240x6
+publish_tf: false
+align_depth.enable: true

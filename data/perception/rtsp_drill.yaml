@@ -1,0 +1,7 @@
+# Drill camera streams, pushed to the mediamtx of the control pc at rtsp://10.24.10.102:8554/<topic in snake case>
+/**/*:
+  ros__parameters:
+    topics:
+      - /drill_camera_E/color/image_raw
+      - /drill_blob_detector/annotated_image_raw
+    encoderPipelineFile: "../../../src/concert_config/data/perception/h264_gpu_sink_control.yaml"

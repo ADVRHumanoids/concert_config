@@ -1,0 +1,57 @@
+# network_bridge topic_bridge, robot end of the topics lio_mapping's rviz/localization.rviz shows.
+# Host end: localization_bridge_host.yaml. Parameters: network_bridge's doc/parameters.md.
+/**/*:
+  ros__parameters:
+    networkInterface: "network_bridge::UdpInterface"
+
+    # No remoteAddress: the peer is the host whose probes arrive first.
+    UdpInterface:
+      port: 5000
+      # 100 Mbit/s: an unpaced map burst overflows the host's socket buffer and is lost.
+      linkRateBytesPerSec: 12500000
+      # Without it the first map after a connection is lost: up to 3 sends (15 s) late.
+      fec: true
+
+    defaultRate: 10.0
+    # Re-sends latched topics (map, robot description) to a host that reconnects.
+    publishStaleData: true
+
+    useCloudini: true
+    cloudiniResolution: 0.01
+    # The clouds are in the map frame: a crop around its origin would cut them.
+    cloudCropRadius: 0.0
+
+    topics:
+      - /tf
+      - /tf_static
+      - /xbotcore/robot_description
+      - /localization/slam/map
+      - /localization/cloud_registered
+      - /localization/cloud_effected
+      - /localization/query
+      - /localization/query_rejected
+      - /localization/path
+      - /localization/odometry
+      - /localization/fast_lio_odom_bridge/odometry
+
+    /tf:
+      rate: 30.0
+      priority: 0
+    /tf_static:
+      rate: 1.0
+      priority: 0
+    /xbotcore/robot_description:
+      rate: 0.2
+    /localization/slam/map:
+      rate: 0.2
+      priority: 255
+    /localization/query:
+      rate: 1.0
+    /localization/query_rejected:
+      rate: 1.0
+    /localization/path:
+      rate: 1.0
+    /localization/odometry:
+      rate: 20.0
+    /localization/fast_lio_odom_bridge/odometry:
+      rate: 20.0

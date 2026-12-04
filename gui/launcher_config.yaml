@@ -1,0 +1,220 @@
+context:
+  session: concert_ros2
+  # kept apart from the legacy ROS1 launcher files in /tmp; vector collects logs_dir/*.stdout
+  scripts_dir: /tmp/concert_launcher/scripts
+  logs_dir: /var/log/concert_launcher
+  params:
+    hw_type: ec_imp
+  .defines:
+    - &embedded embedded@10.24.10.100
+    - &control concert@10.24.10.102
+    - &vision concert@10.24.10.101
+
+    - &docker-xeno  concert-noble-ros2-xeno-dev-1
+    - &docker-base  concert-noble-ros2-dev-1
+    - &docker-nvidia concert-noble-ros2-dev-nvidia-1
+
+ecat:
+  cmd: ecat_master
+  machine: *embedded
+  docker: *docker-xeno
+
+robot_design_studio:
+  machine: *embedded
+  docker: *docker-xeno
+  # discovery reads the slave list from the ecat master; deploys ~/robots/modularbot (xbot2's)
+  cmd: robot-design-studio
+  ready_check: curl -sf -o /dev/null localhost:5003/
+  show_ui: false
+
+xbot2:
+  cmd: xbot2-core --hw {hw_type} -C /home/user/xbot2_ws/src/concert_config/xbot2/concert_basic.yaml
+  machine: *embedded
+  ready_check: timeout 5 ros2 topic echo /xbotcore/joint_states --once
+  docker: *docker-xeno
+  depends: [imu]
+  variants:
+    verbose:
+      cmd: "{cmd} -V"
+    hw_type:
+      - impedance:
+          params:
+            hw_type: ec_imp
+      - idle:
+          params:
+            hw_type: ec_idle
+      - position:
+          params:
+            hw_type: ec_pos
+      - base_only:
+          params:
+            hw_type: ec_hybrid
+      - dummy:
+          params:
+            hw_type: dummy
+
+front_lidar:
+  machine: *vision
+  docker: *docker-nvidia
+  # one pipeline: Ctrl-C reaches both nodes; driver stdout to stderr, so the pipe stays empty
+  cmd: >-
+    ros2 run velodyne_driver velodyne_driver_node
+    --ros-args -r __ns:=/VLP16_lidar_front
+    --params-file /home/user/xbot2_ws/src/concert_config/ouster/velodyne_vlp16_front.yaml
+    1>&2 |
+    ros2 run velodyne_pointcloud velodyne_transform_node
+    --ros-args -r __ns:=/VLP16_lidar_front
+    --params-file /home/user/xbot2_ws/src/concert_config/ouster/velodyne_vlp16_front.yaml
+  ready_check: timeout 3 ros2 topic echo --once /VLP16_lidar_front/velodyne_points
+  show_ui: false
+
+back_lidar:
+  machine: *control
+  docker: *docker-base
+  # one pipeline: Ctrl-C reaches both nodes; driver stdout to stderr, so the pipe stays empty
+  cmd: >-
+    ros2 run velodyne_driver velodyne_driver_node
+    --ros-args -r __ns:=/VLP16_lidar_back
+    --params-file /home/user/xbot2_ws/src/concert_config/ouster/velodyne_vlp16_back.yaml
+    1>&2 |
+    ros2 run velodyne_pointcloud velodyne_transform_node
+    --ros-args -r __ns:=/VLP16_lidar_back
+    --params-file /home/user/xbot2_ws/src/concert_config/ouster/velodyne_vlp16_back.yaml
+  ready_check: timeout 3 ros2 topic echo --once /VLP16_lidar_back/velodyne_points
+  show_ui: false
+
+# RealSense D435s on the control pc, configured by data/control/D435_camera_*.yaml
+front_camera:
+  machine: *control
+  docker: *docker-base
+  cmd: >-
+    ros2 launch realsense2_camera rs_launch.py
+    camera_namespace:=/ camera_name:=D435_camera_front
+    config_file:=/home/user/xbot2_ws/src/concert_config/data/control/D435_camera_front.yaml
+  ready_check: timeout 3 ros2 topic echo --once /D435_camera_front/color/image_raw --no-arr
+  show_ui: false
+
+back_camera:
+  machine: *control
+  docker: *docker-base
+  cmd: >-
+    ros2 launch realsense2_camera rs_launch.py
+    camera_namespace:=/ camera_name:=D435_camera_back
+    config_file:=/home/user/xbot2_ws/src/concert_config/data/control/D435_camera_back.yaml
+  ready_check: timeout 3 ros2 topic echo --once /D435_camera_back/color/image_raw --no-arr
+  show_ui: false
+
+drill_camera:
+  machine: *vision
+  docker: *docker-nvidia
+  cmd: >-
+    ros2 launch realsense2_camera rs_launch.py
+    camera_namespace:=/ camera_name:=drill_camera_E
+    config_file:=/home/user/xbot2_ws/src/concert_config/data/perception/drill_camera_E.yaml
+  ready_check: timeout 3 ros2 topic echo --once /drill_camera_E/color/image_raw --no-arr
+  show_ui: false
+
+cone_camera:
+  machine: *vision
+  docker: *docker-nvidia
+  cmd: >-
+    ros2 launch realsense2_camera rs_launch.py
+    camera_namespace:=/ camera_name:=cone_camera
+    config_file:=/home/user/xbot2_ws/src/concert_config/data/perception/cone_camera.yaml
+  ready_check: timeout 3 ros2 topic echo --once /cone_camera/color/image_raw --no-arr
+  show_ui: false
+
+# drill camera RTSP streams, see data/perception/rtsp_drill.yaml; own node name: rtsp_bridge's launch file names it Rtsp1
+drill_camera_bridge:
+  cmd: >-
+    ros2 run network_bridge rtsp_bridge
+    --ros-args -r __node:=drill_rtsp_bridge
+    --params-file /home/user/xbot2_ws/src/concert_config/data/perception/rtsp_drill.yaml
+  # next to the camera: only the encoded streams cross the robot switch
+  machine: *vision
+  docker: *docker-nvidia
+  depends: [drill_camera]
+  show_ui: false
+
+# drilling demo (concert_demo): blob detector next to the drill camera
+drilling_vision:
+  machine: *vision
+  docker: *docker-nvidia
+  cmd: ros2 launch concert_autonomous_drilling bringup_vision.launch.py
+  depends: [drill_camera]
+  show_ui: false
+
+# drilling demo action servers (/auto_drill_node/auto_drill, used by the GUI Drill Task); ee_E is the cartesio_imp task (CartesIO names it after its distal link)
+drilling:
+  machine: *control
+  docker: *docker-nvidia
+  cmd: ros2 launch concert_autonomous_drilling bringup.launch.py task:=ee_E
+  depends: [xbot2, drilling_vision]
+  show_ui: false
+
+# VectorNav IMU/GPS on the control pc, configured by data/control/vectornav.yaml. Imu on /vectornav/imu, as the sims'.
+# one pipeline: Ctrl-C reaches both nodes; driver stdout to stderr, so the pipe stays empty
+imu:
+  machine: *control
+  docker: *docker-base
+  cmd: ros2 launch vectornav vectornav.launch.py config_path:=/home/user/xbot2_ws/src/concert_config/data/control/vectornav.yaml
+  ready_check: timeout 5 ros2 topic echo --once /xbotcore/imu/imu_link --no-arr
+  show_ui: false
+
+rtsp_bridge:
+  cmd: ros2 launch network_bridge rtsp_bridge_rtsp_bridge.launch.py config:=/home/user/xbot2_ws/src/concert_config/data/perception/rtsp.yaml
+  machine: *control
+  docker: *docker-nvidia
+  show_ui: false
+
+lio:
+  machine: *vision
+  docker: *docker-nvidia
+  # front and back lidars merged in the IMU frame; their extrinsics from the robot TF (xbot2)
+  cmd: >-
+    ros2 launch lio_mapping bag.launch.py use_sim_time:=false tmux:=false launch_rviz:=false
+    lidar_topic:=/VLP16_lidar_front/velodyne_points,/VLP16_lidar_back/velodyne_points
+    odom_bridge_config:=/home/user/xbot2_ws/src/concert_config/data/perception/odom_bridge_concert.yaml
+    fast_lio_config:=fast_lio_velodyne_narrowwide.yaml,/home/user/xbot2_ws/src/concert_config/data/perception/fast_lio_concert.yaml
+    elevation_mapping_setup_file:=/home/user/xbot2_ws/src/concert_config/data/perception/elevation_mapping_concert.yaml
+  show_ui: false
+  depends: [imu, front_lidar, back_lidar]
+  variants:
+    loc_iit:
+      cmd: "{cmd} mode:=localization map_dir:=maps/iit_floor/"
+    loc_empty_lab:
+      cmd: "{cmd} mode:=localization map_dir:=maps/empty_lab/"
+    odom:
+      cmd: "{cmd} mode:=odometry"
+
+nav:
+  machine: *vision
+  docker: *docker-nvidia
+  # localization:=global needs lio in localization mode on the same map
+  cmd: ros2 launch concert_nav_fedezac nav.launch.py tmux:=false use_sim_time:=false launch_rviz:=false
+  show_ui: false
+  variants:
+    iit:
+      cmd: "{cmd} map_dir:=maps/iit_floor/"
+    exploration_odometry:
+      cmd: "{cmd} explore:=true localization:=odometry"
+    exploration_iit:
+      cmd: "{cmd} localization:=global map_dir:=maps/iit_floor/ explore:=true"
+
+localization_bridge:
+  cmd: ros2 run network_bridge topic_bridge --ros-args --params-file /home/user/xbot2_ws/src/concert_config/data/control/localization_bridge_robot.yaml
+  machine: *control
+  docker: *docker-base
+  show_ui: false
+
+nav_bridge:
+  cmd: ros2 run network_bridge topic_bridge --ros-args --params-file /home/user/xbot2_ws/src/concert_config/data/control/nav_bridge_robot.yaml
+  machine: *control
+  docker: *docker-base
+  show_ui: false
+
+goal_bridge:
+  cmd: ros2 run network_bridge topic_bridge --ros-args --params-file /home/user/xbot2_ws/src/concert_config/data/control/goal_bridge_robot.yaml
+  machine: *control
+  docker: *docker-base
+  show_ui: false
