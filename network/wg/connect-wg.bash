@@ -50,10 +50,14 @@ if [[ -f "$CONF_FILE" ]]; then
     # the peer is removed through the control PC address reachable now: on the robot LAN
     # the router hostname resolves to the router itself, not to its port forwarding
     if [[ "$(route_mode)" == lan ]]; then OLD_HOST="$CONTROL_IP"; else OLD_HOST="$ROUTER_HOST"; fi
-    LOCAL_PUBKEY=$(wg pubkey < "$KEY_DIR/concert.key")
+    # the key the peer was registered with, even if ~/.wireguard changed since
+    LOCAL_PUBKEY=$(sed -n 's/^PrivateKey *= *//p' "$CONF_FILE" | wg pubkey)
     echo "Removing peer from server..."
     echo "$SUDO_PASS" | sshpass -p "$REMOTE_PASS" ssh "${SSH_OPTS[@]}" "${SERVER_USER}@${OLD_HOST}" "sudo -S -p '' wg set $SERVER_WG_IFACE peer $LOCAL_PUBKEY remove" || true
-    sudo wg-quick down "$CONF_FILE"
+    # absent after a failed connect: wg-quick down would fail and stop the script
+    if ip link show "$LOCAL_WG_IFACE" &>/dev/null; then
+        sudo wg-quick down "$CONF_FILE"
+    fi
     rm -f "$CONF_FILE"
     echo "Disconnected."
 elif ip link show "$LOCAL_WG_IFACE" &>/dev/null; then
